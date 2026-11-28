@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Transcribe-and-Refine Test</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin-top: 1rem; font-weight: bold; }
+  input[type=text] { width: 100%; padding: .4rem; box-sizing: border-box; }
+  button { margin-top: 1rem; padding: .5rem 1rem; }
+  pre { background: #eee; color: #111; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<h1>Transcribe-and-Refine Test</h1>
+
+<label for="base">Basis-URL</label>
+<input type="text" id="base" value="http://localhost:8080/api/transcribe-and-refine">
+
+<label for="lang">Sprache (Pfad)</label>
+<input type="text" id="lang" value="de">
+
+<label for="file">Audiodatei (Feld „file“)</label>
+<input type="file" id="file">
+
+<button id="send">Senden</button>
+
+<h2>Antwort</h2>
+<pre id="out">–</pre>
+
+<script>
+document.getElementById('send').addEventListener('click', async () => {
+  const out = document.getElementById('out');
+  const file = document.getElementById('file').files[0];
+  if (!file) { out.textContent = 'Bitte eine Datei wählen.'; return; }
+
+  const url = document.getElementById('base').value.replace(/\/+$/, '')
+            + '/' + encodeURIComponent(document.getElementById('lang').value);
+  const fd = new FormData();
+  fd.append('file', file);
+
+  out.textContent = 'POST ' + url + ' …';
+  try {
+    const res = await fetch(url, { method: 'POST', body: fd });
+    const text = await res.text();
+    out.textContent = 'HTTP ' + res.status + ' ' + res.statusText + '\n\n' + text;
+  } catch (e) {
+    out.textContent = 'Fehler: ' + e;
+  }
+});
+</script>
+</body>
+</html>
